@@ -92,7 +92,10 @@ probability), or the **surplus** where income covers the cost.
    refresh never overwrites a row it did not write. The latest row is used: with every project
    and source shown, grouped by status and **Brought forward** ticked, all three lines start
    from it, so **Secured only** is working capital plus secured funding against the plan, and
-   the label at today reads "position ..., from working capital at" its date. Any narrower view,
+   the label at today reads "position ..., from working capital at" its date. That view is the
+   organisation's money, which cannot go below $0, so its axis stops at $0: a line that goes
+   short runs along the bottom from its hollow dot, and the readout still says how far short it
+   is. Any narrower view,
    filtered or grouped, is funded money only, because working capital belongs to no one
    project. With no row, every view is funded money only.
 

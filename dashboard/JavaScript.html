@@ -755,12 +755,18 @@
     var xStep = pw / Math.max(1, n - 1);
     var xOf = function (i) { return padL + (n === 1 ? pw / 2 : i * xStep); };
     var on = function (i) { return !drawn || !!drawn[i]; };
+    // With working capital the lines are the organisation's money, which cannot go below $0:
+    // the axis stops there and a line that goes short runs along it from its hollow dot. The
+    // readout still gives the true figure, how far short. Grouped or year-alone lines keep
+    // their negatives, which mean drawing on reserves or falling behind.
+    var floor = !!reserves;
+    var plot = function (v) { return floor ? Math.max(0, v) : v; };
 
     var lo = 0, hi = 0;
     series.forEach(function (s) {
       s.values.forEach(function (v, i) {
         if (!on(i)) return;
-        if (v < lo) lo = v;
+        if (v < lo && !floor) lo = v;
         if (v > hi) hi = v;
       });
     });
@@ -821,7 +827,7 @@
       var pts = [];
       s.values.forEach(function (val, k) {
         if (!on(k)) return;
-        pts.push((pts.length ? 'L' : 'M') + xOf(k).toFixed(1) + ' ' + yOf(val).toFixed(1));
+        pts.push((pts.length ? 'L' : 'M') + xOf(k).toFixed(1) + ' ' + yOf(plot(val)).toFixed(1));
       });
       var d = pts.join(' ');
       svg.push('<path class="rw-line" style="stroke:' + s.color + '" d="' + d + '"/>');
@@ -834,7 +840,7 @@
           }
         }
       }
-      ends.push({ s: s, rank: series.indexOf(s), x: xOf(n - 1), y: yOf(s.values[n - 1]) });
+      ends.push({ s: s, rank: series.indexOf(s), x: xOf(n - 1), y: yOf(plot(s.values[n - 1])) });
     });
     // End dots wear a 2px surface ring so they read where lines overlap.
     ends.forEach(function (e) {
